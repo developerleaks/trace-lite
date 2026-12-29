@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>TRACE Lite — описание решения</title>
+<style>
+@font-face{font-family:"Inter TL";src:url("fonts/Inter-Regular.ttf") format("truetype");font-weight:400;font-style:normal}
+@font-face{font-family:"Inter TL";src:url("fonts/Inter-SemiBold.ttf") format("truetype");font-weight:600;font-style:normal}
+@font-face{font-family:"Inter TL";src:url("fonts/Inter-Bold.ttf") format("truetype");font-weight:700;font-style:normal}
+@font-face{font-family:"Inter TL";src:url("fonts/Inter-ExtraBold.ttf") format("truetype");font-weight:800;font-style:normal}
+@page { size: A4; margin: 0 }
+:root{
+  --ink:#0f1a2b; --body:#27344a; --muted:#66738a; --line:#dde3ec; --soft:#f3f6fa;
+  --teal:#0a8f84; --teal-soft:#e3f4f2; --red:#d2393b; --red-soft:#fbe9e9; --amber:#b7790a; --amber-soft:#fbf1dc;
+  --night:#0a1120; --night2:#111c31;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#fff}
+body{font-family:"Inter TL",Inter,"Segoe UI",Roboto,Arial,sans-serif;font-size:9.4pt;line-height:1.46;color:var(--body);
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;font-feature-settings:"tnum" 1,"cv11" 1}
+.page{position:relative;width:210mm;height:297mm;padding:17mm 18mm 16mm;overflow:hidden;page-break-after:always;break-after:page}
+.page:last-child{page-break-after:auto;break-after:auto}
+.page.cover{padding-top:0}
+p{margin:0 0 2.2mm}
+a{color:inherit;text-decoration:none}
+b,strong{color:var(--ink);font-weight:650}
+.foot{position:absolute;left:18mm;right:18mm;bottom:8.5mm;display:flex;justify-content:space-between;font-size:7.3pt;color:#8a95a8;
+  border-top:.25mm solid var(--line);padding-top:2.2mm;letter-spacing:.02em}
+.foot b{color:#8a95a8;font-weight:600}
+
+/* --- заголовки разделов */
+.sec{display:flex;align-items:baseline;gap:3.2mm;margin:6.5mm 0 2.8mm}
+.sec:first-child{margin-top:0}
+.sec .n{font-size:8pt;font-weight:700;color:var(--teal);letter-spacing:.12em}
+.sec h2{margin:0;font-size:14.5pt;line-height:1.15;font-weight:750;letter-spacing:-.25pt;color:var(--ink)}
+.sec .rule{flex:1;height:.25mm;background:var(--line);transform:translateY(-1.2mm)}
+h3{margin:4mm 0 1.6mm;font-size:10.2pt;font-weight:700;color:var(--ink);letter-spacing:-.1pt}
+.lead{font-size:10.4pt;line-height:1.5;color:var(--ink)}
+.small{font-size:8.2pt;color:var(--muted);line-height:1.4}
+.id{font-family:"DejaVu Sans Mono","Liberation Mono",Consolas,monospace;font-size:.9em;color:var(--ink);white-space:nowrap}
+
+/* --- обложка */
+.band{margin:0 -18mm;padding:12.5mm 18mm 9mm;background:var(--night);color:#dfe7f3;position:relative;overflow:hidden}
+.band::after{content:"";position:absolute;right:-30mm;top:-40mm;width:120mm;height:120mm;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(20,184,166,.22),rgba(20,184,166,0))}
+.band .kick{font-size:7.6pt;letter-spacing:.24em;text-transform:uppercase;color:#5fd6ca;font-weight:700}
+.brand{display:flex;align-items:center;gap:4.2mm;margin-top:5mm}
+.brand svg{width:14.5mm;height:14.5mm;flex:none}
+.brand .nm{font-size:31pt;line-height:1;font-weight:800;letter-spacing:-1.2pt;color:#fff}
+.brand .nm i{font-style:normal;color:#35cfc0}
+.band .sub{margin-top:4.2mm;max-width:150mm;font-size:10.8pt;line-height:1.45;color:#c5d0e0}
+.band .meta{position:relative;z-index:1;display:grid;grid-template-columns:auto auto auto;justify-content:space-between;gap:0 6mm;margin-top:6.5mm;padding-top:4.2mm;border-top:.25mm solid rgba(255,255,255,.14)}
+.band .meta div span{display:block;font-size:6.9pt;letter-spacing:.18em;text-transform:uppercase;color:#7f8da6;font-weight:700;margin-bottom:1.3mm}
+.band .meta div b{display:block;color:#fff;font-size:8.9pt;font-weight:650;line-height:1.35;white-space:nowrap}
+.band .meta div em{display:block;font-style:normal;font-size:7.8pt;white-space:nowrap;color:#5fd6ca;margin-top:.3mm}
+.band .meta .who{display:grid;grid-template-columns:auto auto;gap:0 5mm}
+
+.stats{display:grid;grid-template-columns:repeat(5,1fr);margin:0 -18mm;padding:0 18mm;border-bottom:.25mm solid var(--line);background:var(--soft)}
+.stats div{padding:3.6mm 0 3.4mm;border-left:.25mm solid var(--line);padding-left:4mm}
+.stats div:first-child{border-left:0;padding-left:0}
+.stats b{display:block;font-size:16pt;line-height:1.05;font-weight:780;letter-spacing:-.5pt;color:var(--ink)}
+.stats b.hi{color:var(--red)} .stats b.mid{color:var(--amber)}
+.stats span{display:block;margin-top:1.2mm;font-size:7.6pt;color:var(--muted);line-height:1.3}
+
+/* --- конвейер */
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin:3.2mm 0 3.6mm;border:.25mm solid var(--line);border-radius:2mm;overflow:hidden}
+.pipe div{position:relative;padding:3mm 3.2mm 3.1mm 4.6mm;border-left:.25mm solid var(--line);background:#fff}
+.pipe div:first-child{border-left:0}
+.pipe div i{font-style:normal;display:block;font-size:6.8pt;font-weight:700;letter-spacing:.14em;color:var(--teal)}
+.pipe div b{display:block;font-size:8.9pt;margin-top:.6mm;line-height:1.25}
+.pipe div span{display:block;font-size:7.5pt;color:var(--muted);line-height:1.32;margin-top:.7mm}
+.pipe div:not(:first-child)::before{content:"";position:absolute;left:-1.5mm;top:50%;width:3mm;height:3mm;background:#fff;
+  border-top:.25mm solid var(--line);border-right:.25mm solid var(--line);transform:translateY(-50%) rotate(45deg)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 8mm}
+.formula{margin:0;padding:3.2mm 4.2mm 3.4mm;background:var(--soft);border-radius:2mm}
+.formula .f{font-size:12.2pt;font-weight:700;color:var(--ink);white-space:nowrap;letter-spacing:-.1pt}
+.formula .f small{font-size:8pt;font-weight:500;color:var(--muted);display:block;letter-spacing:0;margin-top:.5mm}
+.formula p{margin:1.6mm 0 0;font-size:8.5pt;line-height:1.4}
+.scale{display:grid;grid-template-columns:40fr 30fr 31fr;gap:.6mm;margin:2.6mm 0 0}
+.scale div{padding:1.7mm 2.6mm 1.8mm;font-size:8pt;line-height:1.25;border-radius:1mm}
+.scale div b{display:block;font-size:8.6pt}
+.scale .lo{background:#eaf0f6} .scale .mi{background:var(--amber-soft)} .scale .mi b{color:var(--amber)}
+.scale .hi{background:var(--red-soft)} .scale .hi b{color:var(--red)}
+
+figure{margin:3.6mm 0 0}
+figure img{display:block;width:100%;border-radius:2mm;border:.25mm solid #1c2942}
+figcaption{margin-top:1.6mm;font-size:7.8pt;color:var(--muted);line-height:1.35}
+
+/* --- таблицы */
+table{width:100%;border-collapse:collapse;font-size:8.45pt;line-height:1.36}
+th{font-size:6.9pt;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;text-align:left;padding:0 2.4mm 1.6mm 0;border-bottom:.4mm solid var(--ink)}
+td{padding:1.45mm 2.4mm 1.45mm 0;border-bottom:.25mm solid var(--line);vertical-align:top}
+td:last-child,th:last-child{padding-right:0}
+td b{font-weight:650}
+tr.grp td{padding:2.8mm 0 1.1mm;font-size:6.9pt;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--teal);border-bottom:.25mm solid var(--line)}
+tr.own td:first-child{box-shadow:inset .8mm 0 0 var(--teal);padding-left:2.6mm}
+.w{white-space:nowrap}
+.bar{display:inline-block;vertical-align:middle;width:14mm;height:1.5mm;background:#e6ebf2;border-radius:1mm;margin-right:1.8mm;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);border-radius:1mm}
+.bar.c i{background:#9aa7ba} .bar.m i{background:var(--teal)}
+.tag{display:inline-block;font-size:6.5pt;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:.25mm 1.5mm .35mm;border-radius:.9mm;background:var(--teal-soft);color:var(--teal);vertical-align:1px;margin-right:1mm}
+.sc{display:inline-block;min-width:6.4mm;text-align:center;font-weight:700;font-size:8pt;padding:.1mm 1.2mm .2mm;border-radius:1mm;background:var(--red-soft);color:var(--red)}
+.sc.m{background:var(--amber-soft);color:var(--amber)}
+
+.note{margin:3.4mm 0 0;padding:3mm 4mm;border-left:.8mm solid var(--teal);background:var(--soft);font-size:8.7pt;line-height:1.42;border-radius:0 1.6mm 1.6mm 0}
+.note.warn{border-left-color:var(--amber);background:#fdf8ec}
+.note p:last-child{margin:0}
+
+.case{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4mm;margin-top:3mm}
+.case div{border-top:.5mm solid var(--ink);padding-top:2.2mm;font-size:8.5pt;line-height:1.4}
+.case div b.t{display:block;font-size:9.4pt;margin-bottom:.8mm}
+.case div em{font-style:normal;display:block;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--teal);margin-bottom:.8mm}
+
+ul.l{margin:0;padding:0;list-style:none}
+ul.l li{position:relative;padding:0 0 0 4.6mm;margin:0 0 2.1mm;font-size:8.9pt;line-height:1.42}
+ul.l li::before{content:"";position:absolute;left:0;top:1.75mm;width:2mm;height:.5mm;background:var(--teal)}
+ul.l.x li::before{background:var(--amber)}
+
+.kv{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3.2mm 5mm;margin-top:2.6mm}
+.kv div{padding:2.2mm 0 0;border-top:.4mm solid var(--ink);font-size:8.4pt;line-height:1.38}
+.kv div b.t{display:block;font-size:9.2pt;margin-bottom:.8mm}
+
+pre{margin:2.4mm 0 0;padding:3.6mm 4.4mm;background:var(--night);color:#d9e3f2;border-radius:2mm;font-family:"DejaVu Sans Mono","Liberation Mono",Consolas,monospace;font-size:8pt;line-height:1.6;white-space:pre-wrap}
+pre .c{color:#6f7f9a}
+.team{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:2.6mm}
+.team div{padding:4mm 4.6mm;border:.25mm solid var(--line);border-radius:2mm}
+.team em{font-style:normal;display:block;font-size:7pt;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--teal)}
+.team b{display:block;font-size:12.5pt;font-weight:750;letter-spacing:-.2pt;margin:.9mm 0 1.1mm}
+.team span{display:block;font-size:8.5pt;color:var(--muted);line-height:1.4}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:3mm;font-size:8.7pt}
+.links div span{display:block;font-size:6.9pt;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-bottom:.6mm}
+.links div b{color:var(--teal)}
+</style>
+</head>
+<body>
+
+<!-- ===================================================== 1 -->
+<section class="page cover">
+  <div class="band">
+    <div class="kick">Хакатон · Кейс 2 · Описание решения</div>
+    <div class="brand">
+      <svg viewBox="0 0 40 40" fill="none"><g stroke="#35cfc0" stroke-width="1.6"><path d="M10 11l10 9 10-9M20 20v11M10 11l-1 14M30 11l1 14"/></g><g fill="#0a1120" stroke="#35cfc0" stroke-width="1.8"><circle cx="10" cy="11" r="4"/><circle cx="30" cy="11" r="4"/><circle cx="20" cy="20" r="4.4" stroke="#ef4444"/><circle cx="20" cy="32" r="3.6"/><circle cx="9" cy="27" r="3"/><circle cx="31" cy="27" r="3"/></g></svg>
+      <div class="nm">TRACE <i>Lite</i></div>
+    </div>
+    <div class="sub">Помощник аналитика банка: находит цепочки подставных счетов, оценивает риск каждой операции и объясняет оценку простыми словами.</div>
+    <div class="meta">
+      <div><span>Демо</span><b><a href="https://trace-lite-two.vercel.app">trace-lite-two.vercel.app</a></b><em>в браузере, без установки</em></div>
+      <div><span>Код</span><b><a href="https://github.com/developerleaks/trace-lite">github.com/developerleaks/trace-lite</a></b><em>results.csv в корне</em></div>
+      <div><span>Команда</span><div class="who"><div><b>Күзек Төрегелді</b><em>Frontend</em></div><div><b>Мырзабай Нурислам</b><em>PM / Питч</em></div></div></div>
+    </div>
+  </div>
+  <div class="stats">
+    <div><b>1 000</b><span>операций в демо-выгрузке</span></div>
+    <div><b>205</b><span>счетов</span></div>
+    <div><b class="hi">146</b><span>операций с высоким риском (≥ 70)</span></div>
+    <div><b class="mid">16</b><span>со средним риском (40–69)</span></div>
+    <div><b>58</b><span>счетов с высоким риском</span></div>
+  </div>
+
+  <div class="sec" style="margin-top:7mm"><span class="n">01</span><h2>Задача</h2><span class="rule"></span></div>
+  <p class="lead">Мошенники выводят деньги с украденных карт через цепочки подставных счетов — «дропов». Каждая операция по отдельности выглядит обычной. Подозрительной её делает картина целиком: время, суммы, новые получатели и связи между счетами.</p>
+  <p>TRACE Lite загружает выгрузку транзакций, находит такие картины и показывает их аналитику: список операций и счетов по убыванию риска, причины каждой оценки и граф связей. <b>Решение всегда принимает человек</b> — в интерфейсе есть только действие «отметить для проверки».</p>
+
+  <div class="sec"><span class="n">02</span><h2>Как устроено решение</h2><span class="rule"></span></div>
+  <div class="pipe">
+    <div><i>ШАГ 1</i><b>CSV-файл</b><span>проверка колонок, дат и сумм</span></div>
+    <div><i>ШАГ 2</i><b>19 признаков</b><span>поведение счёта, время, граф переводов</span></div>
+    <div><i>ШАГ 3</i><b>Риск 0–100</b><span>для операции и для счёта, с причинами</span></div>
+    <div><i>ШАГ 4</i><b>Схемы</b><span>цепочки, круги, сборщики, рассылки</span></div>
+    <div><i>ШАГ 5</i><b>Результат</b><span>граф, справка, список на проверку, results.csv</span></div>
+  </div>
+  <div class="two">
+    <div>
+      <p>У решения два интерфейса с одним и тем же движком. <b>Сайт</b> считает всё в браузере на JavaScript: файл никуда не отправляется. <b>Приложение на Python</b> (pandas, NetworkX, Streamlit) лежит в репозитории и формирует <span class="id">results.csv</span>. Оценки двух версий совпадают байт в байт — это проверяет отдельный тест.</p>
+      <p>У каждой оценки показаны 1–3 причины: сначала «картина» (например, «звено цепочки посредников»), затем детали с суммами и временем. Смягчающие факторы показаны отдельно.</p>
+    </div>
+    <div>
+      <div class="formula"><div class="f">риск = 1 − Π (1 − вес)<small>вес каждого признака — от 0 до 1</small></div><p>Каждый новый признак повышает риск, но итог не превышает 100.</p></div>
+      <div class="scale">
+        <div class="lo"><b>0–39</b>низкий</div><div class="mi"><b>40–69</b>средний</div><div class="hi"><b>70–100</b>высокий</div>
+      </div>
+      <p class="small" style="margin-top:2.2mm">Счёт получает свою оценку по роли в схемах: посредник, сборщик, конечная точка цепочки, отправитель рассылки.</p>
+    </div>
+  </div>
+  <div class="foot"><span><b>TRACE Lite</b> · описание решения · все данные вымышленные</span><span>1 / 5</span></div>
+</section>
+
+<!-- ===================================================== 2 -->
+<section class="page">
+  <div class="sec"><span class="n">03</span><h2>Признаки риска</h2><span class="rule"></span></div>
+  <p>Признаки делятся на три группы. <b>Поведенческие</b> описывают, что счёт делает с деньгами, и могут сами дать высокий риск. <b>Контекстные</b> (ночь, новый счёт, крупная сумма) только усиливают оценку. <b>Смягчающие</b> её снижают. Пять признаков мы придумали сами — они отмечены слева полосой.</p>
+  <table style="margin-top:3mm">
+    <tr><th style="width:39%">Признак</th><th style="width:19%">Вес</th><th>Почему это подозрительно</th></tr>
+    <tr class="grp"><td colspan="3">Поведение счёта</td></tr>
+    <tr><td><b>Сумма выше обычной</b> для счёта в 5 раз и более</td><td class="w"><span class="bar"><i style="width:62%"></i></span>0,30–0,62</td><td>Угнанные счета и дропы резко меняют привычное поведение</td></tr>
+    <tr><td><b>Ночная серия</b>: 3+ перевода за 30 минут с 00:00 до 06:00</td><td class="w"><span class="bar"><i style="width:70%"></i></span>0,70</td><td>Счёт опустошают, пока владелец спит</td></tr>
+    <tr><td><b>Серия переводов</b> за несколько минут</td><td class="w"><span class="bar"><i style="width:35%"></i></span>0,35</td><td>Автоматизированный вывод средств</td></tr>
+    <tr><td><b>Дробление</b>: 3+ суммы на 2% ниже порога за 48 часов</td><td class="w"><span class="bar"><i style="width:72%"></i></span>0,72</td><td>Обход порогов контроля: 49 900 ₸ вместо 50 000 ₸</td></tr>
+    <tr><td><b>Транзит</b>: деньги пришли, и 80% ушло дальше за 6 часов</td><td class="w"><span class="bar"><i style="width:55%"></i></span>0,55</td><td>Счёт-«труба» не тратит деньги, а передаёт</td></tr>
+    <tr><td><b>Много входящих</b> от разных людей</td><td class="w"><span class="bar"><i style="width:45%"></i></span>0,45</td><td>Деньги многих жертв собираются на один счёт</td></tr>
+    <tr><td><b>Снятие в банкомате</b> в конце цепочки</td><td class="w"><span class="bar"><i style="width:30%"></i></span>0,30</td><td>Последний шаг вывода денег</td></tr>
+    <tr class="grp"><td colspan="3">Наши собственные признаки</td></tr>
+    <tr class="own"><td><b>Веерная рассылка</b> со «спящего» счёта</td><td class="w"><span class="bar"><i style="width:79%"></i></span>0,70 + 0,30</td><td>Старый счёт без истории за час платит 8+ людям — похоже на захват аккаунта</td></tr>
+    <tr class="own"><td><b>Круговая схема</b></td><td class="w"><span class="bar"><i style="width:75%"></i></span>0,75</td><td>Деньги возвращаются к отправителю: имитация оборота, запутывание следов</td></tr>
+    <tr class="own"><td><b>Счёт-сборщик</b> с выводом</td><td class="w"><span class="bar"><i style="width:85%"></i></span>0,75 / 0,85</td><td>Новый счёт собрал деньги от 8+ людей и вывел 80% одной суммой</td></tr>
+    <tr class="own"><td><b>Цепочка посредников</b> по графу операций</td><td class="w"><span class="bar"><i style="width:60%"></i></span>0,60</td><td>Деньги прошли 2+ счёта-посредника; находит развилки и слияния</td></tr>
+    <tr class="own"><td><b>Крупный разовый перевод</b> новому частному лицу</td><td class="w"><span class="bar"><i style="width:60%"></i></span>0,60</td><td>Схема «переведите на безопасный счёт»</td></tr>
+    <tr class="grp"><td colspan="3">Контекст и смягчение</td></tr>
+    <tr><td><b>Контекст</b>: ночь, счёт младше 30 дней, крупная сумма</td><td class="w"><span class="bar c"><i style="width:15%"></i></span>0,10–0,15</td><td>Только усиливают. Если сработал лишь контекст, риск не выше 39</td></tr>
+    <tr><td><b>Получатель похож на магазин</b></td><td class="w"><span class="bar m"><i style="width:80%"></i></span>× 0,8</td><td>Ему платят десятки разных людей в течение месяца</td></tr>
+    <tr><td><b>Похоже на зарплату</b></td><td class="w"><span class="bar m"><i style="width:55%"></i></span>× 0,55</td><td>Одинаковые суммы многим от счёта с обычной историей</td></tr>
+  </table>
+  <div class="note"><p><b>Машинное обучение.</b> Isolation Forest (scikit-learn) оценивает необычность операции по 9 признакам и показывается отдельной колонкой «ML-подсказка». В риск-скор она не входит: так оценки остаются объяснимыми и одинаковыми на любом компьютере и на сайте.</p></div>
+
+  <div class="note warn"><p><b>Проверка на новых данных.</b> Разметки жюри у нас нет, поэтому мы написали генератор вымышленных данных с разметкой: все схемы со случайными счетами, суммами и временем плюс ловушки вроде покупки и зарплаты. На 10 наборах точность (precision) — <b>1,00</b>, полнота (recall) — <b>1,00</b>. Генератор написан нами же, поэтому это проверка устойчивости правил, а не гарантия на чужих данных.</p></div>
+  <div class="foot"><span><b>TRACE Lite</b> · описание решения · все данные вымышленные</span><span>2 / 5</span></div>
+</section>
+
+<!-- ===================================================== 3 -->
+<section class="page">
+  <div class="sec"><span class="n">04</span><h2>Свой признак: веерная рассылка со «спящего» счёта</h2><span class="rule"></span></div>
+  <div class="two">
+    <div>
+      <p>Счёт существует несколько лет, но в выгрузке у него нет ни одной операции. Потом за один час он отправляет крупные круглые суммы 16 разным людям через веб-банк.</p>
+      <p>Так выглядит захват аккаунта: мошенник получил доступ и быстро раскидывает деньги по дропам, пока владелец не заметил. Обычный клиент так не делает. Зарплатные выплаты отличаются одинаковыми суммами и историей счёта — для них есть смягчающий фактор.</p>
+    </div>
+    <div>
+      <div class="note" style="margin-top:0"><p><b>Пример из демо-данных.</b> Счёт <span class="id">ACC0094</span> открыт 1070 дней назад. 5 ноября с 10:01 до 10:56 он отправил 16 переводов на 4 365 000 ₸. Например, операция <span class="id">T000097</span>: 211 000 ₸ на счёт <span class="id">ACC0068</span>, риск <span class="sc">82</span>.</p><p>Так же найдены <span class="id">ACC0056</span> (10 ноября) и <span class="id">ACC0033</span> (25 ноября) — всего 48 операций.</p></div>
+    </div>
+  </div>
+  <div class="sec"><span class="n">05</span><h2>Что найдено в демо-данных</h2><span class="rule"></span></div>
+  <p>Из 1000 операций <b>146</b> получили высокий риск и <b>16</b> — средний. Высокий риск получили <b>58&nbsp;счетов из&nbsp;205</b>.</p>
+  <table style="margin-top:2.6mm">
+    <tr><th style="width:31%">Схема</th><th style="width:47%">Счета</th><th>Операции</th></tr>
+    <tr><td><b>Цепочки дропов — 5</b><br>3–5 посредников возрастом 7–26 дней, на каждом шаге остаётся 3–5%, в конце банкомат</td><td><span class="id">ACC0214 → ACC0127 → ACC0108 → ACC0216 → ACC0060</span><br><span class="id">ACC0054 → … → ACC0177</span>, <span class="id">ACC0076 → … → ACC0164</span>,<br><span class="id">ACC0158 → … → ACC0093</span>, <span class="id">ACC0207 → … → ACC0055</span></td><td>22 операции, 75–83 минуты на цепочку</td></tr>
+    <tr><td><b>«Ромб»</b><br>900 000 ₸ разделили на три счёта и собрали обратно</td><td><span class="id">ACC0217 → ACC0223 →</span> [<span class="id">ACC0043</span>, <span class="id">ACC0064</span>, <span class="id">ACC0104</span>] <span class="id">→ ACC0137</span></td><td>7 операций за 47 минут</td></tr>
+    <tr><td><b>Круговые схемы — 2</b></td><td><span class="id">ACC0188 → ACC0007 → ACC0018 → ACC0005 → ACC0188</span><br><span class="id">ACC0071 → ACC0144 → ACC0066 → ACC0071</span></td><td>7 операций</td></tr>
+    <tr><td><b>Счета-сборщики с выводом — 2</b></td><td><span class="id">ACC0126</span>, <span class="id">ACC0089</span> — обоим по 7 дней</td><td>22 входящих и 2 вывода</td></tr>
+    <tr><td><b>Веерные рассылки — 3</b></td><td><span class="id">ACC0094</span>, <span class="id">ACC0056</span>, <span class="id">ACC0033</span></td><td>48 операций</td></tr>
+    <tr><td><b>Ночные серии — 3</b></td><td><span class="id">ACC0078</span>, <span class="id">ACC0076</span>, <span class="id">ACC0188</span> — с 02:58 до 03:46</td><td>15 операций</td></tr>
+    <tr><td><b>Дробление — 3</b></td><td><span class="id">ACC0210 → ACC0205</span> (по 49 7xx ₸), <span class="id">ACC0080 → ACC0090</span> (по 99 xxx ₸), <span class="id">ACC0090 → ACC0199</span></td><td>16 операций</td></tr>
+    <tr><td><b>Разовые крупные переводы</b> незнакомым</td><td><span class="id">ACC0165</span>, <span class="id">ACC0047</span>, <span class="id">ACC0027</span>, <span class="id">ACC0208</span>, <span class="id">ACC0212</span>, <span class="id">ACC0123</span>, <span class="id">ACC0176</span></td><td>7 операций, в 13–59 раз выше обычного</td></tr>
+  </table>
+
+  <div class="case">
+    <div><em>Свой признак в действии</em><b class="t">Деньги по кругу</b><span class="id">ACC0188 → ACC0007 → ACC0018 → ACC0005 → ACC0188</span>: 214 000 ₸ вернулись к отправителю как 207 700 ₸ за 4 часа.</div>
+    <div><em>Свой признак в действии</em><b class="t">Счёт-сборщик</b><span class="id">ACC0126</span> (7 дней) за 27 часов получил 285 000 ₸ от 11 человек и вывел 273 600 ₸ одной операцией <span class="id">T000319</span>, риск <span class="sc">98</span>.</div>
+    <div><em>Сознательно не «высокий»</em><b class="t">Ловушки</b>13 переводов по 5 000 ₸ на <span class="id">ACC0058</span> похожи на сбор на подарок — риск <span class="sc m">45</span>. Покупки на 4,2 млн, 1,85 млн и 640 тыс. ₸ у счетов, которым платят 20–25 человек, — риск <span class="sc m">52–58</span>.</div>
+  </div>
+
+
+  <div class="foot"><span><b>TRACE Lite</b> · описание решения · все данные вымышленные</span><span>3 / 5</span></div>
+</section>
+
+<!-- ===================================================== 4 -->
+<section class="page">
+  <div class="sec"><span class="n">06</span><h2>Ограничения: где система ошибается</h2><span class="rule"></span></div>
+  <div class="two">
+    <ul class="l x">
+      <li><b>Крупная покупка у частного лица.</b> Машина с рук выглядит как «крупный перевод незнакомцу» и получит высокий риск. Нужен контекст: назначение платежа, договор, звонок клиенту.</li>
+      <li><b>Сбор денег.</b> Подарок или общая покупка похожи на счёт-сборщик. Пока деньги не выведены одной суммой, даём средний риск, но сбор с быстрой оплатой покупки может попасть в высокий.</li>
+      <li><b>Зарплата и премии.</b> Похожи на веерную рассылку. Смягчаем, если суммы одинаковые и у счёта есть история; премии разного размера всё равно могут дать ложную тревогу.</li>
+    </ul>
+    <ul class="l x">
+      <li><b>Медленные схемы.</b> Переводы раз в несколько дней не попадают в окна 6 и 48 часов и будут пропущены. Пороги (80% транзита, 8 отправителей, 2% до порога) подобраны вручную.</li>
+      <li><b>Не хватает данных.</b> Нет устройства, IP-адреса, назначения платежа и жалоб клиентов — они сильно уточнили бы оценку.</li>
+      <li><b>Магазины.</b> Определяются эвристикой: новый магазин в первые дни может выглядеть как сборщик.</li>
+      <li><b>ML на 1000 операций нестабилен</b>, поэтому это только подсказка вне скора.</li>
+    </ul>
+  </div>
+
+  <div class="sec"><span class="n">07</span><h2>Этика</h2><span class="rule"></span></div>
+  <div class="two">
+    <ul class="l">
+      <li><b>Решение принимает человек.</b> Кнопок «заблокировать» и «виновен» нет. Есть «отметить для проверки» с комментарием и выгрузка списка. На каждом экране есть предупреждение: оценка — подсказка, решение принимает человек.</li>
+      <li><b>Объяснимость.</b> У каждой оценки 1–3 причины с цифрами: суммы, время, номера операций. Отдельно показано, что снижает риск.</li>
+      <li><b>Только вымышленные данные.</b> В репозитории, видео и генераторе нет реальных имён, карт и ИИН. Сайт обрабатывает файл в браузере и никуда его не отправляет.</li>
+    </ul>
+    <ul class="l">
+      <li><b>Без дискриминации.</b> Город в оценке не используется вообще. Возраст счёта, ночное время и сумма — только контекст: если сработал лишь он, риск программно ограничен значением 39. Это проверяет автотест.</li>
+      <li><b>ИИ-ассистент.</b> В языковую модель уходят только посчитанные признаки, номера счетов заменены псевдонимами, и в интерфейсе видно, что именно отправлено. Ответ помечен как черновик. Без ключа работает шаблон.</li>
+    </ul>
+  </div>
+
+  <figure style="margin-top:1mm">
+    <img src="img_site_detail.jpg" alt="">
+    <figcaption>Карточка операции T000435 на сайте: три причины с цифрами и единственное действие — «Отметить для проверки».</figcaption>
+  </figure>
+  <div class="sec"><span class="n">08</span><h2>Что сделано сверх задания</h2><span class="rule"></span></div>
+  <div class="kv">
+    <div><b class="t">Сайт без установки</b>Тот же движок на JavaScript. Оценки совпадают с results.csv.</div>
+    <div><b class="t">«Объясни этот счёт»</b>Справка по счёту: шаблон офлайн или языковая модель по API.</div>
+    <div><b class="t">Схемы и сообщества</b>Цепочки, круги, сборщики, рассылки; поиск сообществ Louvain.</div>
+    <div><b class="t">Отчёты</b>PDF по счёту с графом, CSV операций, список «на проверку».</div>
+    <div><b class="t">Метрики</b>Precision и recall, кривая по порогам на размеченных данных.</div>
+    <div><b class="t">Генератор данных</b>Вымышленные выгрузки со схемами и ловушками для проверки правил.</div>
+  </div>
+  <div class="foot"><span><b>TRACE Lite</b> · описание решения · все данные вымышленные</span><span>4 / 5</span></div>
+</section>
+
+<!-- ===================================================== 5 -->
+<section class="page">
+  <div class="sec"><span class="n">09</span><h2>Как запустить</h2><span class="rule"></span></div>
+  <div class="two">
+    <div>
+      <h3 style="margin-top:0">Сайт</h3>
+      <p>Откройте <b><a href="https://trace-lite-two.vercel.app">trace-lite-two.vercel.app</a></b> — демо-данные уже загружены. Свой файл загружается кнопкой «CSV». Кнопка «Экспорт: results.csv» сохраняет оценки всех операций.</p>
+      <p class="small">Тот же сайт работает и без интернета: откройте файл <span class="id">site/index.html</span> из репозитория.</p>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Формат файла</h3>
+      <p>CSV с колонками <span class="id">transaction_id</span>, <span class="id">timestamp</span>, <span class="id">sender_account</span>, <span class="id">receiver_account</span>, <span class="id">amount</span>, <span class="id">channel</span>, <span class="id">city</span>, <span class="id">sender_account_age_days</span>. Разделитель — запятая или точка с запятой.</p>
+    </div>
+  </div>
+  <figure style="margin:3mm auto 0;width:94%">
+    <img src="img_site_risks.jpg" alt="">
+    <figcaption>Вкладка «Риски» на сайте: операции по убыванию риска с причиной, справа — граф найденной цепочки посредников №3 (752 000 ₸ → 679 500 ₸ за 1 ч 18 мин).</figcaption>
+  </figure>
+  <h3>Приложение на Python</h3>
+<pre>pip install -r requirements.txt
+streamlit run app.py                 <span class="c"># интерфейс на http://localhost:8501</span>
+python scripts/make_results.py       <span class="c"># пересчитать results.csv</span>
+python -m pytest -q                  <span class="c"># 11 автотестов</span></pre>
+  <p class="small" style="margin-top:2.4mm">Python 3.10–3.13, версии библиотек зафиксированы. Проверено установкой с нуля на 3.10 и 3.13: results.csv совпадает с оценками в интерфейсе байт в байт.</p>
+
+  <div class="sec"><span class="n">10</span><h2>Команда</h2><span class="rule"></span></div>
+  <div class="team">
+    <div><em>Frontend</em><b>Күзек Төрегелді</b><span>Интерфейс сайта, граф связей и визуализация схем.</span></div>
+    <div><em>PM / Питч</em><b>Мырзабай Нурислам</b><span>Управление проектом, презентация решения и видео.</span></div>
+  </div>
+  <div class="links">
+    <div><span>Демо</span><b><a href="https://trace-lite-two.vercel.app">https://trace-lite-two.vercel.app</a></b></div>
+    <div><span>Репозиторий</span><b><a href="https://github.com/developerleaks/trace-lite">https://github.com/developerleaks/trace-lite</a></b></div>
+  </div>
+  <div class="foot"><span><b>TRACE Lite</b> · описание решения · все данные вымышленные</span><span>5 / 5</span></div>
+</section>
+</body>
+</html>
