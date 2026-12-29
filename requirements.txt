@@ -1,0 +1,12 @@
+# Проверено на Python 3.10–3.13. Версии зафиксированы, чтобы оценки совпадали с results.csv.
+streamlit==1.65.0
+pandas==2.3.3
+numpy==2.2.6
+networkx==3.4.2
+pyvis==0.3.2
+plotly==6.3.0
+scikit-learn==1.7.2
+matplotlib==3.10.9
+reportlab==4.4.4
+requests==2.32.5
+pytest==8.4.2

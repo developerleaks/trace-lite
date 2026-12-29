@@ -1,0 +1,6 @@
+transaction_id,timestamp,sender_account,receiver_account,amount,channel,city,sender_account_age_days
+T000001,2026-11-01 10:00:00,ACC0001,ACC0002,"49 900",mobile,Актобе,12
+T000002,not-a-date,ACC0001,ACC0003,1000,card,Астана,12
+T000003,2026-11-01 11:00:00,ACC0002,ACC0004,-5,card,Астана,300
+T000001,2026-11-01 12:00:00,ACC0002,ACC0004,700,card,Астана,300
+T000004,2026-11-01 12:30:00,ACC0004,ACC0005,15000,WEB,Алматы,
